@@ -39,7 +39,6 @@
   body.dark-mode .ai-chat-box { background: var(--bg-card); }
   body.dark-mode .ai-message.bot { background: var(--ai-bg); color: var(--text-main); }
   body.dark-mode .ai-input-area { border-top-color: #4B5563; }
-  body.dark-mode .ai-input { background: var(--ai-bg); color: var(--text-main); }
   body.dark-mode .combo-input { background: var(--ai-bg); color: var(--text-main); border-color: #4B5563; }
   body.dark-mode .combo-dropdown { background: var(--bg-card); border-color: #4B5563; }
   body.dark-mode .combo-item { color: var(--text-main); }
@@ -68,6 +67,20 @@
   .balance-amount .currency { font-size: 13px; font-weight: 500; opacity: 0.8; margin-right: 2px; }
   .daily-expense { margin-top: 8px; font-size: 13px; background: rgba(0, 0, 0, 0.2); padding: 5px 12px; border-radius: 20px; display: inline-block; color: #FDE68A; font-weight: 600; }
   .daily-expense span { font-weight: 800; color: #FFFFFF; font-size: 14px; }
+
+  /* CSS RINCIAN DOMPET DI HEADER */
+  .wallet-badge {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    color: #FDE68A;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .wallet-badge span { color: white; font-weight: 700; }
 
   .content { flex: 1; padding: 15px; overflow-y: auto; background: var(--pink-light); transition: background 0.3s ease; }
   .section-header { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; margin-bottom: 12px; }
@@ -136,7 +149,6 @@
 
   .ai-input-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
 
-  /* Combobox wrapper */
   .combo-wrap { position: relative; width: 100%; }
   .combo-input { width: 100%; padding: 12px 40px 12px 16px; border-radius: 12px; border: 1.5px solid #E5E7EB; font-family: inherit; font-size: 17px; outline: none; background: var(--ai-bg); color: var(--text-main); font-weight: 500; transition: 0.2s; cursor: pointer; }
   .combo-input:focus { border-color: var(--pink-main); background: var(--bg-card); }
@@ -150,7 +162,6 @@
   .combo-wrap.has-value .combo-clear { display: block; }
   .combo-clear:hover { color: var(--red); }
 
-  /* Dropdown saran */
   .combo-dropdown { position: absolute; bottom: calc(100% + 6px); left: 0; width: 100%; max-height: 260px; overflow-y: auto; background: var(--bg-card); border: 1px solid #E5E7EB; border-radius: 12px; box-shadow: 0 -8px 25px rgba(0,0,0,0.15); z-index: 50; display: none; padding: 6px 0; }
   .combo-wrap.open .combo-dropdown { display: block; }
 
@@ -160,10 +171,8 @@
   .combo-item mark { background: var(--gold-light); color: var(--text-main); border-radius: 3px; padding: 0 2px; font-weight: 700; }
   .combo-empty { padding: 16px 14px; text-align: center; font-size: 14px; color: var(--text-muted); font-style: italic; }
 
-  /* Invalid state */
   .combo-invalid { border-color: var(--red) !important; background: #FEF2F2 !important; }
 
-  /* Date picker & baris barang */
   .date-picker { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1.5px solid #E5E7EB; font-family: inherit; font-size: 17px; outline: none; background: var(--ai-bg); color: var(--text-main); font-weight: 500; }
   .date-picker:focus { border-color: var(--pink-main); background: var(--bg-card); }
 
@@ -187,6 +196,17 @@
   .btn-cancel { background: #F3F4F6; color: var(--text-main); }
   .btn-confirm { background: linear-gradient(135deg, var(--pink-main) 0%, var(--pink-dark) 100%); color: white; }
 
+  /* MODAL KELOLA DOMPET */
+  .dompet-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; max-height: 200px; overflow-y: auto; }
+  .dompet-item { display: flex; justify-content: space-between; align-items: center; background: #F3F4F6; padding: 10px 14px; border-radius: 10px; border: 1px solid #E5E7EB; }
+  body.dark-mode .dompet-item { background: #4B5563; border-color: #374151; }
+  .dompet-name { font-size: 14px; font-weight: 600; color: var(--text-main); }
+  .btn-hapus-dompet { background: #FEE2E2; color: #EF4444; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: bold; }
+  .form-tambah-dompet { display: flex; gap: 8px; }
+  .input-dompet-baru { flex: 1; padding: 10px 14px; border-radius: 8px; border: 1px solid #E5E7EB; font-family: inherit; font-size: 14px; outline: none; }
+  body.dark-mode .input-dompet-baru { background: #4B5563; color: white; border-color: #374151; }
+  .btn-tambah-dompet { background: var(--green); color: white; border: none; padding: 0 16px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 18px; }
+
   /* CSS KHUSUS UNTUK CETAK PDF */
   @media print {
     body { background: white !important; padding: 0; display: block; }
@@ -208,15 +228,23 @@
     <div class="header-top">
       <div class="app-title">Keuangan Keluarga</div>
       <div class="header-icons">
+        <!-- Tombol Pengaturan Dompet -->
+        <button class="theme-toggle" onclick="bukaModalDompet()" title="Kelola Dompet">⚙️</button>
         <button class="theme-toggle" onclick="toggleDarkMode()" id="themeToggleBtn">🌙</button>
         <a href="profil.html" style="text-decoration: none;"><div class="profile-icon">👩</div></a>
       </div>
     </div>
 
     <div class="balance-card">
-      <div class="balance-label"><span>✨</span> Total Saldo</div>
+      <div class="balance-label"><span>✨</span> Total Saldo Gabungan</div>
       <div class="balance-amount" id="totalBalance"><span class="currency">Rp</span> Memuat...</div>
-      <div class="daily-expense">🔻 Keluar Hari Ini: <span id="dailyExpense">Rp 0</span></div>
+      
+      <!-- Container Rincian Dompet -->
+      <div id="walletDetails" style="margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center;">
+        <!-- Diisi oleh JavaScript -->
+      </div>
+      
+      <div class="daily-expense" style="margin-top: 10px;">🔻 Keluar Hari Ini: <span id="dailyExpense">Rp 0</span></div>
     </div>
   </div>
 
@@ -251,7 +279,7 @@
 </div>
 
 <!-- ============================================== -->
-<!-- KOTAK CHAT AI (FULL SCREEN) - VERSI COMBOBOX   -->
+<!-- KOTAK CHAT AI (FULL SCREEN)                    -->
 <!-- ============================================== -->
 <div class="ai-chat-box" id="aiChatBox">
   <div class="ai-header">
@@ -265,36 +293,27 @@
     <div class="ai-message bot">Halo bos! 👋 Saya di sini buat bantu pantau keuangan keluarga. Pilih pertanyaan di bawah ya, atau ketik untuk cari pertanyaan yang kamu mau. 😄</div>
   </div>
 
-  <!-- AREA INPUT BARU: COMBOBOX -->
   <div class="ai-input-area">
-
-    <!-- 1. Combobox Pertanyaan Utama -->
     <div>
       <div class="ai-input-label">📊 Pertanyaan</div>
       <div class="combo-wrap" id="comboPertanyaanWrap">
-        <input type="text" id="comboPertanyaanInput" class="combo-input"
-               placeholder="Ketik atau pilih pertanyaan..."
-               autocomplete="off">
+        <input type="text" id="comboPertanyaanInput" class="combo-input" placeholder="Ketik atau pilih pertanyaan..." autocomplete="off">
         <button class="combo-clear" id="comboPertanyaanClear" title="Hapus">✖</button>
         <span class="combo-arrow">▼</span>
         <div class="combo-dropdown" id="comboPertanyaanDropdown"></div>
       </div>
     </div>
 
-    <!-- 2. Date Picker (muncul jika pilih "Tanggal tertentu") -->
     <div class="extra-row" id="rowTanggal">
       <div class="ai-input-label">📅 Pilih Tanggal</div>
       <input type="date" id="inputTanggal" class="date-picker">
     </div>
 
-    <!-- 3. Baris Barang + Periode (muncul jika pilih "Cari pembelian barang") -->
     <div class="extra-row" id="rowBarang">
       <div>
         <div class="ai-input-label">🔍 Barang</div>
         <div class="combo-wrap" id="comboBarangWrap">
-          <input type="text" id="comboBarangInput" class="combo-input"
-                 placeholder="Ketik atau pilih kategori barang..."
-                 autocomplete="off">
+          <input type="text" id="comboBarangInput" class="combo-input" placeholder="Ketik atau pilih kategori barang..." autocomplete="off">
           <button class="combo-clear" id="comboBarangClear" title="Hapus">✖</button>
           <span class="combo-arrow">▼</span>
           <div class="combo-dropdown" id="comboBarangDropdown"></div>
@@ -303,9 +322,7 @@
       <div>
         <div class="ai-input-label">📅 Periode</div>
         <div class="combo-wrap" id="comboPeriodeWrap">
-          <input type="text" id="comboPeriodeInput" class="combo-input"
-                 placeholder="Ketik atau pilih periode..."
-                 autocomplete="off">
+          <input type="text" id="comboPeriodeInput" class="combo-input" placeholder="Ketik atau pilih periode..." autocomplete="off">
           <button class="combo-clear" id="comboPeriodeClear" title="Hapus">✖</button>
           <span class="combo-arrow">▼</span>
           <div class="combo-dropdown" id="comboPeriodeDropdown"></div>
@@ -313,11 +330,29 @@
       </div>
     </div>
 
-    <!-- 4. Tombol Tanya -->
     <button class="btn-tanya" id="btnTanya" onclick="kirimPertanyaan()">
       🚀 Tanya AI
     </button>
+  </div>
+</div>
 
+<!-- ============ MODAL KELOLA DOMPET ============ -->
+<div class="modal-overlay" id="modalDompet">
+  <div class="modal-box" style="text-align: left;">
+    <div class="modal-title" style="text-align: center; margin-bottom: 16px;">⚙️ Kelola Dompet</div>
+    
+    <div class="dompet-list" id="listDompet">
+      <!-- Diisi oleh JavaScript -->
+    </div>
+    
+    <div class="form-tambah-dompet">
+      <input type="text" id="inputDompetBaru" class="input-dompet-baru" placeholder="Nama dompet baru (misal: Arisan)" autocomplete="off">
+      <button class="btn-tambah-dompet" onclick="tambahDompet()">+</button>
+    </div>
+    
+    <div style="margin-top: 16px; text-align: right;">
+      <button class="btn-modal btn-cancel" onclick="tutupModalDompet()">Tutup</button>
+    </div>
   </div>
 </div>
 
@@ -348,7 +383,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-  import { getFirestore, collection, query, where, orderBy, onSnapshot, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getFirestore, collection, query, where, orderBy, onSnapshot, doc, deleteDoc, addDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
   // --- KONFIGURASI FIREBASE ---
   const firebaseConfig = {
@@ -381,6 +416,21 @@
   const rowTanggal  = document.getElementById('rowTanggal');
   const rowBarang   = document.getElementById('rowBarang');
   const inputTanggal = document.getElementById('inputTanggal');
+
+  // =====================================================
+  // 🧠 STATE
+  // =====================================================
+  let idToDelete = null;
+  let allTransactions = [];
+  let myChart = null;
+  let observer = null;
+
+  let pilihanPertanyaan = null;
+  let pilihanBarang = null;
+  let pilihanPeriode = null;
+
+  let listDompetGlobal = []; // Menyimpan daftar dompet dari Firebase
+  let myDompetId = null;     // Menyimpan ID user yang login
 
   // =====================================================
   // 📊 DATA OPSI (Untuk Combobox)
@@ -485,18 +535,6 @@
   function acak(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 
   // =====================================================
-  // 🧠 STATE
-  // =====================================================
-  let idToDelete = null;
-  let allTransactions = [];
-  let myChart = null;
-  let observer = null;
-
-  let pilihanPertanyaan = null;
-  let pilihanBarang = null;
-  let pilihanPeriode = null;
-
-  // =====================================================
   // 🛠️ HELPER UMUM
   // =====================================================
   function formatRupiah(angka) { return new Intl.NumberFormat('id-ID').format(angka); }
@@ -520,7 +558,89 @@
   }
 
   // =====================================================
-  // 🎨 TEMA
+  // 💼 LOGIKA DOMPET DINAMIS
+  // =====================================================
+  window.bukaModalDompet = function() {
+    document.getElementById('modalDompet').classList.add('show');
+    document.getElementById('inputDompetBaru').value = '';
+  };
+  window.tutupModalDompet = function() {
+    document.getElementById('modalDompet').classList.remove('show');
+  };
+
+  function renderListDompet() {
+    const listEl = document.getElementById('listDompet');
+    if (listDompetGlobal.length === 0) {
+      listEl.innerHTML = '<div class="empty-state" style="padding:10px;">Memuat dompet...</div>';
+      return;
+    }
+
+    let html = '';
+    listDompetGlobal.forEach(d => {
+      const isUtama = d.id === 'utama';
+      html += `
+        <div class="dompet-item">
+          <div class="dompet-name">${d.nama}</div>
+          ${!isUtama ? `<button class="btn-hapus-dompet" onclick="hapusDompet('${d.id}')">Hapus</button>` : '<span style="font-size:11px; color:#6B7280;">Wajib</span>'}
+        </div>
+      `;
+    });
+    listEl.innerHTML = html;
+  }
+
+  window.tambahDompet = async function() {
+    const input = document.getElementById('inputDompetBaru');
+    const namaBaru = input.value.trim();
+    if (!namaBaru) return;
+
+    try {
+      await addDoc(collection(db, "dompet"), {
+        userId: myDompetId,
+        nama: namaBaru,
+        createdAt: new Date()
+      });
+      input.value = '';
+    } catch (e) {
+      console.error("Gagal tambah dompet: ", e);
+      alert("Gagal menambah dompet bos.");
+    }
+  };
+
+  window.hapusDompet = async function(id) {
+    if (!confirm("Yakin ingin menghapus dompet ini? Transaksi yang menggunakan dompet ini tidak akan terhapus, tapi akan dianggap sebagai Dompet Utama.")) return;
+    try {
+      await deleteDoc(doc(db, "dompet", id));
+    } catch (e) {
+      console.error("Gagal hapus dompet: ", e);
+      alert("Gagal menghapus dompet bos.");
+    }
+  };
+
+  // Fungsi Hitung Saldo per Dompet
+  function hitungSaldoPerDompet() {
+    const saldoMap = {};
+    
+    // Inisialisasi semua dompet dengan 0
+    listDompetGlobal.forEach(d => { saldoMap[d.id] = 0; });
+    
+    // Hitung dari transaksi
+    allTransactions.forEach(t => {
+      const wId = t.wallet || 'utama'; // Fallback ke utama jika data lama
+      if (saldoMap[wId] !== undefined) {
+        if (t.type === 'income') saldoMap[wId] += Number(t.amount);
+        else saldoMap[wId] -= Number(t.amount);
+      } else {
+         // Jika dompet dihapus tapi transaksi masih ada, masuk ke utama
+         if (t.type === 'income') saldoMap['utama'] += Number(t.amount);
+         else saldoMap['utama'] -= Number(t.amount);
+      }
+    });
+    
+    return saldoMap;
+  }
+
+  // =====================================================
+  // 🎨 TEMA & CHART & TRANSAKSI
   // =====================================================
   function applyTheme() {
     const isDark = localStorage.getItem('darkMode') === 'true';
@@ -542,12 +662,11 @@
 
   applyTheme();
 
-  // =====================================================
-  // 🔥 FIREBASE AUTH + CHART + TRANSAKSI
-  // =====================================================
   onAuthStateChanged(auth, (user) => {
     if (user) {
+      myDompetId = user.uid;
       transactionListEl.innerHTML = '<div class="empty-state">Memuat data...</div>';
+      loadDompet(user.uid); 
       initChart();
       loadTransactions(user.uid);
     } else { window.location.href = 'login.html'; }
@@ -599,6 +718,7 @@
     if (filteredData.length === 0) {
       transactionListEl.innerHTML = '<div class="empty-state">Tidak ada transaksi di periode ini.</div>';
       totalBalanceEl.innerHTML = `<span class="currency">Rp</span> 0`;
+      document.getElementById('walletDetails').innerHTML = '';
       updateChart(0, 0);
       return;
     }
@@ -613,12 +733,20 @@
       const noteText = data.note ? data.note : "Tanpa Keterangan";
       const safeNoteText = noteText.replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
+      // Cari nama dompet (jika bukan dompet utama, tampilkan label kecil)
+      const trxWallet = data.wallet || 'utama';
+      const dompetObj = listDompetGlobal.find(d => d.id === trxWallet);
+      let walletLabel = '';
+      if (trxWallet !== 'utama' && dompetObj) {
+        walletLabel = `<span style="background:#8B5CF6; color:white; padding:2px 6px; border-radius:4px; font-size:10px; font-weight:bold; margin-left:6px;">${dompetObj.nama}</span>`;
+      }
+
       html += `
         <div class="transaction-item ${typeClass}">
           <div class="trx-top-row">
             <div class="trx-icon ${typeClass}">${icon}</div>
             <div class="trx-details">
-              <div class="trx-title" onclick="bukaDetailModal('${safeNoteText}')">${noteText}</div>
+              <div class="trx-title" onclick="bukaDetailModal('${safeNoteText}')">${noteText} ${walletLabel}</div>
               <div class="trx-date">${formatTanggal(data.createdAt)}</div>
             </div>
             <div class="trx-amount ${typeClass}">${sign} Rp ${formatRupiah(amount)}</div>
@@ -632,7 +760,30 @@
     });
 
     transactionListEl.innerHTML = html;
-    totalBalanceEl.innerHTML = `<span class="currency">Rp</span> ${formatRupiah(totalIncome - totalExpense)}`;
+    
+    // --- LOGIKA BARU: Hitung Saldo Gabungan & Per Dompet ---
+    const saldoMap = hitungSaldoPerDompet();
+    let totalGabungan = 0;
+    let htmlRincian = '';
+
+    listDompetGlobal.forEach(d => {
+      const saldo = saldoMap[d.id] || 0;
+      totalGabungan += saldo;
+      
+      // Tampilkan rincian kecil di header (kecuali saldonya 0 dan bukan dompet utama)
+      if (d.id === 'utama' || saldo !== 0) {
+        htmlRincian += `
+          <div class="wallet-badge">
+            ${d.nama}: <span>Rp ${formatRupiah(saldo)}</span>
+          </div>
+        `;
+      }
+    });
+
+    // Tampilkan ke layar
+    totalBalanceEl.innerHTML = `<span class="currency">Rp</span> ${formatRupiah(totalGabungan)}`;
+    document.getElementById('walletDetails').innerHTML = htmlRincian;
+
     updateChart(totalIncome, totalExpense);
 
     if (observer) observer.disconnect();
@@ -659,6 +810,22 @@
       renderTransaksi(document.getElementById('filterWaktu').value);
       hitungPengeluaranHariIni();
     }, (error) => { console.error("Firestore Error: ", error); });
+  }
+
+  function loadDompet(userId) {
+    if (!listDompetGlobal.find(d => d.id === 'utama')) {
+       listDompetGlobal = [{ id: 'utama', nama: 'Dompet Utama' }];
+    }
+
+    const q = query(collection(db, "dompet"), where("userId", "==", userId));
+    onSnapshot(q, (snapshot) => {
+      listDompetGlobal = [{ id: 'utama', nama: 'Dompet Utama' }];
+      snapshot.forEach((docSnap) => {
+        listDompetGlobal.push({ id: docSnap.id, nama: docSnap.data().nama });
+      });
+      renderListDompet();
+      renderTransaksi(document.getElementById('filterWaktu').value);
+    });
   }
 
   // =====================================================
@@ -744,7 +911,6 @@
       }
     }
 
-    // Event listener
     input.addEventListener('focus', bukaDropdown);
     input.addEventListener('click', bukaDropdown);
     input.addEventListener('input', () => {
@@ -776,7 +942,6 @@
       if (!wrap.contains(e.target)) tutupDropdown();
     });
 
-    // Nilai awal
     if (cfg.nilaiAwal) {
       input.value = cfg.nilaiAwal.label;
       wrap.classList.add('has-value');
@@ -790,7 +955,6 @@
 // 🤖 MESIN JAWABAN AI LOKAL (RULE-BASED)
 // =====================================================
 
-// ----- Filter periode -----
 function filterPeriode(transaksi, periodeKey) {
   const now = new Date();
   return transaksi.filter(t => {
@@ -821,7 +985,6 @@ function filterPeriode(transaksi, periodeKey) {
   });
 }
 
-// ----- Filter tanggal spesifik (YYYY-MM-DD) -----
 function filterTanggal(transaksi, yyyymmdd) {
   if (!yyyymmdd) return [];
   const [y, m, d] = yyyymmdd.split('-').map(Number);
@@ -832,7 +995,6 @@ function filterTanggal(transaksi, yyyymmdd) {
   });
 }
 
-// ----- Format daftar transaksi jadi bullet list -----
 function formatListTransaksi(list, maksimal = 20) {
   if (list.length === 0) return '';
   const tampil = list.slice(0, maksimal);
@@ -849,12 +1011,10 @@ function formatListTransaksi(list, maksimal = 20) {
   return html;
 }
 
-// ----- Hitung total dari list -----
 function totalDari(list) {
   return list.reduce((s, t) => s + (Number(t.amount) || 0), 0);
 }
 
-// ----- Label periode untuk kalimat jawaban -----
 function labelPeriode(key) {
   const map = {
     today: 'hari ini', yesterday: 'kemarin',
@@ -864,9 +1024,6 @@ function labelPeriode(key) {
   return map[key] || key;
 }
 
-// =====================================================
-// 📤 FUNGSI UTAMA: jawabPertanyaan()
-// =====================================================
 function jawabPertanyaan() {
   if (!pilihanPertanyaan) return "Pilih pertanyaan dulu ya bos 🙏";
 
@@ -906,10 +1063,6 @@ function jawabPertanyaan() {
     return "Aduh bos, ada error pas saya hitung. Coba lagi ya 🙏";
   }
 }
-
-// =====================================================
-// 💰 SUB-FUNGSI JAWABAN
-// =====================================================
 
 function jawabSaldo() {
   const income  = totalDari(allTransactions.filter(t => t.type === 'income'));
@@ -1063,9 +1216,6 @@ function jawabNTransaksi(n) {
     + `${acak(PENUTUP)}`;
 }
 
-// =====================================================
-// 🔍 JAWAB CARI BARANG (DROPDOWN KATEGORI)
-// =====================================================
 function jawabCariBarang() {
   if (!pilihanBarang) return "Pilih kategori barangnya dulu ya bos 🔍";
   if (!pilihanPeriode) return "Pilih periodenya dulu ya bos 📅";
@@ -1102,13 +1252,9 @@ function jawabCariBarang() {
     + `${acak(PENUTUP)}`;
 }
 
-// =====================================================
-// 🔍 JAWAB CARI BARANG BEBAS (MODE BEBAS)
-// =====================================================
 function jawabCariBarangBebas(keyword) {
   const kw = keyword.toLowerCase();
   
-  // Filter hanya pengeluaran dan note mengandung keyword
   const hasil = allTransactions.filter(t => 
     t.type === 'expense' && 
     (t.note || '').toLowerCase().includes(kw)
@@ -1201,15 +1347,12 @@ function jawabCariBarangBebas(keyword) {
     let isModeBebas = false;
 
     // ===== VALIDASI & DETEKSI MODE BEBAS =====
-    // Jika user mengetik sesuatu tapi tidak memilih dari dropdown
     if (!pilihanPertanyaan && inputTeks !== '') {
       isModeBebas = true;
-      // Jika mode bebas tapi periode kosong, set default Semua Waktu
       if (!pilihanPeriode) {
         pilihanPeriode = OPSI_PERIODE.find(p => p.key === 'all');
       }
     } 
-    // Jika benar-benar kosong
     else if (!pilihanPertanyaan && inputTeks === '') {
       comboPertanyaan.input.classList.add('combo-invalid');
       comboPertanyaan.input.focus();
@@ -1217,7 +1360,6 @@ function jawabCariBarangBebas(keyword) {
       return;
     }
 
-    // Validasi khusus jika BUKAN mode bebas (artinya memilih dari dropdown)
     if (!isModeBebas && pilihanPertanyaan.butuhTanggal && !inputTanggal.value) {
       inputTanggal.focus();
       tambahPesanKeChat("Pilih tanggalnya dulu ya bos 📅", 'bot');
@@ -1239,7 +1381,7 @@ function jawabCariBarangBebas(keyword) {
       }
     }
 
-    // ===== SUSUN PESAN USER UNTUK DI CHAT =====
+    // ===== SUSUN PESAN USER =====
     let pesanUser = "";
     
     if (isModeBebas) {
@@ -1258,7 +1400,7 @@ function jawabCariBarangBebas(keyword) {
     tambahPesanKeChat(pesanUser, 'user');
     tampilkanTypingIndicator();
 
-    // ===== JAWAB SETELAH DELAY KECIL (efek "berpikir") =====
+    // ===== JAWAB =====
     setTimeout(() => {
       hapusTypingIndicator();
       
@@ -1280,7 +1422,6 @@ function jawabCariBarangBebas(keyword) {
       pilihanBarang = null;
       inputTanggal.value = '';
       
-      // Reset periode ke default Bulan Ini
       pilihanPeriode = OPSI_PERIODE.find(p => p.key === 'thisMonth'); 
       comboPeriode.input.value = pilihanPeriode.label;
       comboPeriode.wrap.classList.add('has-value');
@@ -1297,7 +1438,6 @@ function jawabCariBarangBebas(keyword) {
     if (pengirim === 'user') {
       div.innerText = teks;
     } else {
-      // Render tag HTML (<b>, <br>, <i>) dari jawaban
       const textNode = document.createElement('div');
       textNode.innerHTML = teks;
       div.appendChild(textNode);
@@ -1321,9 +1461,6 @@ function jawabCariBarangBebas(keyword) {
     if (indikator) indikator.remove();
   }
 
-  // =====================================================
-  // ⌨️ ENTER DI DATE PICKER = KIRIM
-  // =====================================================
   inputTanggal.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); kirimPertanyaan(); }
   });
