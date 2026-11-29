@@ -484,6 +484,11 @@
     { label: "Berapa saldo bulan kemarin?", key: "saldo_bulan_lalu", kategori: "💰 Saldo & Ringkasan", sinonim: ["saldo bulan lalu", "saldo kemarin", "saldo akhir bulan lalu"] },
     { label: "Berapa saldo tanggal tertentu...", key: "saldo_tanggal", kategori: "💰 Saldo & Ringkasan", butuhTanggal: true, sinonim: ["saldo tanggal", "saldo tgl tertentu"] },
     { label: "Total pemasukan dan pengeluaran keseluruhan", key: "total_keseluruhan", kategori: "💰 Saldo & Ringkasan", sinonim: ["total semua", "keseluruhan", "total pemasukan pengeluaran"] },
+    { label: "Berapa saldo Arisan saat ini?", key: "saldo_arisan", kategori: "💰 Saldo & Ringkasan", sinonim: ["saldo arisan", "sisa uang arisan"] },
+{ label: "Pengeluaran Arisan bulan ini berapa?", key: "pengeluaran_arisan", kategori: "📅 Pengeluaran", sinonim: ["belanja arisan", "keluar arisan"] },
+{ label: "Pemasukan Arisan bulan ini berapa?", key: "pemasukan_arisan", kategori: "📈 Pemasukan", sinonim: ["dapat arisan", "masuk arisan"] },
+{ label: "Berapa saldo Dompet Utama saat ini?", key: "saldo_utama", kategori: "💰 Saldo & Ringkasan", sinonim: ["saldo utama", "sisa uang utama"] },
+{ label: "Pengeluaran Dompet Utama bulan ini berapa?", key: "pengeluaran_utama", kategori: "📅 Pengeluaran", sinonim: ["belanja utama", "keluar utama"] },
     { label: "Pengeluaran hari ini apa saja?", key: "pengeluaran_hari_ini", kategori: "📅 Pengeluaran", sinonim: ["keluar hari ini", "belanja hari ini", "pengeluaran today"] },
     { label: "Pengeluaran kemarin apa saja?", key: "pengeluaran_kemarin", kategori: "📅 Pengeluaran", sinonim: ["keluar kemarin", "belanja kemarin", "pengeluaran yesterday"] },
     { label: "Pengeluaran minggu ini berapa?", key: "pengeluaran_minggu_ini", kategori: "📅 Pengeluaran", sinonim: ["keluar minggu ini", "minggu ini", "weekly"] },
@@ -1072,6 +1077,11 @@ function jawabPertanyaan() {
       case 'pemasukan_terbesar_bulan_ini':   return jawabTerbesar('income', 'thisMonth', 'Pemasukan');
       case 'pemasukan_tanggal':              return jawabTanggal('income', 'Pemasukan');
       case '5_transaksi_terakhir':           return jawabNTransaksi(5);
+      case 'saldo_arisan':                   return jawabSaldoSpesifik('arisan');
+      case 'pengeluaran_arisan':             return jawabPeriodeDompet('expense', 'thisMonth', 'arisan');
+      case 'pemasukan_arisan':               return jawabPeriodeDompet('income', 'thisMonth', 'arisan');
+      case 'saldo_utama':                    return jawabSaldoSpesifik('utama');
+      case 'pengeluaran_utama':              return jawabPeriodeDompet('expense', 'thisMonth', 'utama');
       case '10_transaksi_terakhir':          return jawabNTransaksi(10);
       case 'cari_barang':                    return jawabCariBarang();
       default:                               return "Hmm, saya belum bisa jawab itu bos 🤔";
@@ -1101,6 +1111,35 @@ function jawabSaldo() {
 }
 
 function jawabTotalKeseluruhan() {
+  function jawabSaldoSpesifik(walletId) {
+  const saldoMap = hitungSaldoPerDompet();
+  const saldo = saldoMap[walletId] || 0;
+  const dompetObj = listDompetGlobal.find(d => d.id === walletId);
+  const namaDompet = dompetObj ? dompetObj.nama : (walletId === 'utama' ? 'Dompet Utama' : 'Dompet');
+  const emoji = saldo >= 0 ? '💰' : '⚠️';
+  
+  return `${acak(PEMBUKA)}${emoji} Saldo <b>${namaDompet}</b> saat ini adalah <b>Rp ${formatRupiah(saldo)}</b>.${acak(PENUTUP)}`;
+}
+
+function jawabPeriodeDompet(tipe, periodeKey, walletId) {
+  const dompetObj = listDompetGlobal.find(d => d.id === walletId);
+  const namaDompet = dompetObj ? dompetObj.nama : (walletId === 'utama' ? 'Dompet Utama' : 'Dompet');
+  const lblPeriode = labelPeriode(periodeKey);
+  const emoji = tipe === 'expense' ? '💸' : '💰';
+  const label = tipe === 'expense' ? 'Pengeluaran' : 'Pemasukan';
+
+  const list = filterPeriode(allTransactions, periodeKey).filter(t => 
+    t.type === tipe && (t.wallet || 'utama') === walletId
+  );
+  const total = totalDari(list);
+
+  if (list.length === 0) {
+    return `${acak(PEMBUKA)}${emoji} Di <b>${namaDompet}</b> untuk <b>${lblPeriode}</b> nggak ada catatan ${label.toLowerCase()} bos. 📝`;
+  }
+
+  return `${acak(PEMBUKA)}${emoji} ${label} dari <b>${namaDompet}</b> di <b>${lblPeriode}</b> ada <b>${list.length} transaksi</b> dengan total <b>Rp ${formatRupiah(total)}</b>:`
+    + formatListTransaksi(list, 20) + `${acak(PENUTUP)}`;
+}
   const income  = totalDari(allTransactions.filter(t => t.type === 'income'));
   const expense = totalDari(allTransactions.filter(t => t.type === 'expense'));
   return `${acak(PEMBUKA)}📊 Ini total keseluruhan (semua dompet) ya bos:<br><br>`
