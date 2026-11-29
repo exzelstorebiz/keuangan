@@ -218,6 +218,29 @@
     .trx-title, .trx-amount, .trx-date { color: #000 !important; }
     .trx-top-row { gap: 0; justify-content: space-between; }
   }
+  /* CSS BARU UNTUK MERAPIKAN FILTER */
+.filter-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 15px;
+  margin-top: 5px;
+}
+.filter-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.filter-row-bottom {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+.filter-row-bottom .filter-select {
+  flex: 1; /* Biar dropdown otomatis menyesuaikan lebar layar */
+  min-width: 0; /* Mencegah elemen meluber */
+}
 </style>
 </head>
 <body>
@@ -247,24 +270,29 @@
   </div>
 
   <div class="content">
-    <!-- HEADER DAFTAR TRANSAKSI -->
-    <div class="section-header">
-      <div class="section-title" style="padding:0; margin:0;">Transaksi Terakhir</div>
-      <div class="filter-group">
-        <button onclick="bukaModalGrafik()" class="btn-chart">📊 Grafik</button>
-        <select id="filterDompet" class="filter-select" onchange="gantiFilter()">
-          <option value="all">Semua Dompet</option>
-          <!-- Opsi dompet akan diisi JS -->
-        </select>
-        <select id="filterWaktu" class="filter-select" onchange="gantiFilter()">
-          <option value="thisMonth">Bulan Ini</option>
-          <option value="lastMonth">Bulan Lalu</option>
-          <option value="thisWeek">Minggu Ini</option>
-          <option value="all">Semua Waktu</option>
-        </select>
-        <button onclick="eksporPDF()" style="background: var(--green); color: white; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;">📄 PDF</button>
-      </div>
-    </div>
+    <!-- HEADER DAFTAR TRANSAKSI (VERSI RAPI) -->
+<div class="filter-container">
+  <!-- Baris 1: Judul & Tombol PDF -->
+  <div class="filter-row-top">
+    <div class="section-title" style="padding:0; margin:0;">Transaksi Terakhir</div>
+    <button onclick="eksporPDF()" style="background: var(--green); color: white; border: none; padding: 8px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; cursor: pointer;">📄 PDF</button>
+  </div>
+  
+  <!-- Baris 2: Tombol Grafik & Filter -->
+  <div class="filter-row-bottom">
+    <button onclick="bukaModalGrafik()" class="btn-chart" style="white-space: nowrap;">📊 Grafik</button>
+    <select id="filterDompet" class="filter-select" onchange="gantiFilter()">
+      <option value="all">Semua Dompet</option>
+      <!-- Diisi JS -->
+    </select>
+    <select id="filterWaktu" class="filter-select" onchange="gantiFilter()">
+      <option value="thisMonth">Bulan Ini</option>
+      <option value="lastMonth">Bulan Lalu</option>
+      <option value="thisWeek">Minggu Ini</option>
+      <option value="all">Semua Waktu</option>
+    </select>
+  </div>
+</div>
 
     <!-- DAFTAR TRANSAKSI -->
     <div class="transaction-list" id="transactionList">
