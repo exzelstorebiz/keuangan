@@ -53,10 +53,20 @@
   
   .form-label { display: block; font-size: 16px; font-weight: 600; color: var(--text-main); margin-bottom: 10px; }
   
-  /* Input Umum (Untuk Keterangan) */
-  .form-control { width: 100%; padding: 16px; border-radius: 12px; border: 1.5px solid #E5E7EB; font-family: inherit; font-size: 17px; color: var(--text-main); background: white; transition: border-color 0.2s, box-shadow 0.2s; }
+  /* Input Umum (Untuk Keterangan & Dropdown) */
+  .form-control { width: 100%; padding: 16px; border-radius: 12px; border: 1.5px solid #E5E7EB; font-family: inherit; font-size: 17px; color: var(--text-main); background: white; transition: border-color 0.2s, box-shadow 0.2s; appearance: none; }
   .form-control:focus { outline: none; border-color: var(--pink-main); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.1); }
   
+  /* Custom Select untuk Dropdown Dompet */
+  select.form-control {
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 16px;
+    padding-right: 40px;
+    cursor: pointer;
+  }
+
   /* INPUT NOMINAL */
   #amount {
     font-size: 22px; 
@@ -120,13 +130,21 @@
 
       <div class="form-group">
         <label class="form-label">Nominal (Rp)</label>
-        <!-- Input diubah menjadi type="text" agar bisa menampung titik, tapi kita set inputmode="numeric" agar keyboard angka muncul -->
         <input type="text" id="amount" class="form-control" placeholder="Contoh: 50.000" required inputmode="numeric">
       </div>
 
       <div class="form-group">
         <label class="form-label">Keterangan</label>
         <input type="text" id="note" class="form-control" placeholder="Contoh: Beli makan siang" required>
+      </div>
+
+      <!-- DROPDOWN SUMBER DANA -->
+      <div class="form-group">
+        <label class="form-label">💼 Sumber Dana</label>
+        <select id="wallet" class="form-control" required>
+          <option value="utama">Dompet Utama (Bawaan)</option>
+          <!-- Opsi lain diisi oleh JavaScript -->
+        </select>
       </div>
 
       <button type="submit" class="btn-save" id="btnSubmit">Simpan Transaksi</button>
@@ -143,7 +161,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
   import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getFirestore, collection, query, where, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCk4qgZ5Gu2ZHZ6et0T2MG0-5puy6g10mE",
@@ -163,24 +181,16 @@
   const btnSubmit = document.getElementById('btnSubmit');
   const successOverlay = document.getElementById('successOverlay');
   const amountInput = document.getElementById('amount');
+  const walletSelect = document.getElementById('wallet');
 
   // =====================================================
   // LOGIKA AUTO-FORMAT TITIK RIBUAN
   // =====================================================
   amountInput.addEventListener('input', function(e) {
-    // 1. Ambil nilai, hapus semua karakter selain angka
     let rawValue = this.value.replace(/[^0-9]/g, '');
-    
-    // 2. Jika kosong, biarkan kosong
-    if (rawValue === '') {
-      this.value = '';
-      return;
-    }
-    
-    // 3. Format dengan titik ribuan
+    if (rawValue === '') { this.value = ''; return; }
     this.value = new Intl.NumberFormat('id-ID').format(rawValue);
   });
-  // =====================================================
 
   function applyTheme() {
     const isDark = localStorage.getItem('darkMode') === 'true';
@@ -189,8 +199,32 @@
   applyTheme();
 
   onAuthStateChanged(auth, (user) => {
-    if (user) { currentUser = user; } else { window.location.href = 'login.html'; }
+    if (user) { 
+      currentUser = user; 
+      loadDompet(user.uid); // Muat daftar dompet
+    } else { 
+      window.location.href = 'login.html'; 
+    }
   });
+
+  // =====================================================
+  // FUNGSI MEMUAT DOMPET DARI FIREBASE
+  // =====================================================
+  function loadDompet(userId) {
+    const q = query(collection(db, "dompet"), where("userId", "==", userId));
+    onSnapshot(q, (snapshot) => {
+      // Reset opsi
+      walletSelect.innerHTML = `<option value="utama">Dompet Utama (Bawaan)</option>`;
+      
+      snapshot.forEach((docSnap) => {
+        const dompet = docSnap.data();
+        const opt = document.createElement('option');
+        opt.value = docSnap.id;
+        opt.innerText = dompet.nama;
+        walletSelect.appendChild(opt);
+      });
+    });
+  }
 
   function createConfetti() {
     const colors = ['#EC4899', '#10B981', '#FBBF24', '#3B82F6', '#8B5CF6'];
@@ -217,16 +251,11 @@
     if (!currentUser) { alert("Sesi login habis."); window.location.href = 'login.html'; return; }
 
     const type = document.querySelector('input[name="type"]:checked').value;
-    
-    // =====================================================
-    // PENTING: Ambil angka mentahnya saja (hilangkan titik) sebelum dikirim ke Firebase
-    // =====================================================
     const rawAmount = amountInput.value.replace(/\./g, ''); 
     const amount = Number(rawAmount);
-    
     const note = document.getElementById('note').value;
+    const wallet = walletSelect.value; // Ambil nilai dompet
 
-    // Validasi tambahan jika nominal kosong atau 0
     if (amount <= 0 || isNaN(amount)) {
       alert("Nominal harus diisi dengan angka yang valid (lebih dari 0).");
       return;
@@ -237,7 +266,12 @@
 
     try {
       await addDoc(collection(db, "pembukuan"), {
-        userId: currentUser.uid, type: type, amount: amount, note: note, createdAt: serverTimestamp()
+        userId: currentUser.uid, 
+        type: type, 
+        amount: amount, 
+        note: note, 
+        wallet: wallet, // <--- SIMPAN DOMPET KE DATABASE
+        createdAt: serverTimestamp()
       });
 
       successOverlay.classList.add('show'); 
